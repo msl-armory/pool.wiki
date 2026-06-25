@@ -2,6 +2,8 @@
 
 `IPool<TPoolItem>` is the surface you inject. It declares three operations, a set of diagnostic counters, and implements `IDisposable`. `TPoolItem` is constrained to a reference type (`where TPoolItem : class`). For usage guidance, see [Leasing and releasing](Leasing-and-Releasing); this page is the signature-level reference.
 
+The signatures below describe the default bounded pool. The [unbounded pool](Unbounded-Pools) implements the same interface with a looser contract: `LeaseAsync` never waits or throws `TaskCanceledException` (there is no `MaxSize` or `LeaseTimeout`), `Release` is optional, and `QueuedLeases` is always `0`. The differences are called out per member below.
+
 ## Methods
 
 ### LeaseAsync
@@ -17,6 +19,8 @@ Borrows an item. Returns an idle item, creates one if the pool is below `MaxSize
 - Throws `TaskCanceledException` when `LeaseTimeout` elapses.
 - Throws `OperationCanceledException` when `cancellationToken` is canceled.
 
+In an [unbounded pool](Unbounded-Pools) a lease never waits — it returns an idle item or creates one — so it never throws `TaskCanceledException`. It still throws `OperationCanceledException` for an already-canceled token and during preparation.
+
 ### Release
 
 ```csharp
@@ -29,6 +33,8 @@ Returns a leased item. If a lease is waiting, the item is handed to it directly;
 - Throws `ObjectDisposedException` when the pool is disposed.
 
 Release each leased item exactly once. The pool tracks no ownership; a double release corrupts the pool — see [Avoiding footguns](Avoiding-Footguns).
+
+In an [unbounded pool](Unbounded-Pools) release is optional: a lease transfers ownership, so a returned item is kept for reuse up to `MaxIdle` and dropped past it. An item you never return is not reused, and disposing it becomes your responsibility.
 
 ### Clear
 
@@ -65,8 +71,8 @@ All counters are read-only and derived from live pool state.
 - `int ItemsAllocated` — items the pool owns, leased plus idle.
 - `int ItemsAvailable` — allocated items that are idle and not leased.
 - `int ActiveLeases` — items currently leased out (`ItemsAllocated` minus `ItemsAvailable`).
-- `int QueuedLeases` — lease requests waiting for a release.
-- `string Name` — the pool name, of the form `"{typeof(TPoolItem).Name}.Pool"`.
+- `int QueuedLeases` — lease requests waiting for a release. Always `0` for an [unbounded pool](Unbounded-Pools).
+- `string Name` — the pool name, of the form `"{typeof(TPoolItem).Name}.Pool"`, or `"{typeof(TPoolItem).Name}.UnboundedPool"` for an unbounded pool.
 
 For production observability, prefer the [Metrics](Metrics) instruments over polling these.
 

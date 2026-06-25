@@ -9,6 +9,7 @@
 - [Item factories](Item-Factories)
 - [Preparation strategies](Preparation-Strategies)
 - [Named pools](Named-Pools)
+- [Unbounded pools](Unbounded-Pools)
 - [Avoiding footguns](Avoiding-Footguns)
 - [SMTP connection pool](SMTP-Connection-Pool)
 

@@ -10,7 +10,7 @@ Every pool publishes under `PoolMeter.Name`, the constant `"MSL.Pool"`. Pool ide
 
 ## Instruments
 
-Every measurement carries a `pool.name` tag. The two exception counters carry an additional `error.type` tag holding the fully qualified exception type.
+Every measurement carries a `pool.name` tag. A bounded pool tags it `"{typeof(TPoolItem).Name}.Pool"`; an [unbounded pool](Unbounded-Pools) tags it `"{typeof(TPoolItem).Name}.UnboundedPool"`, so the two report as distinct dimensions under the one meter. The two exception counters carry an additional `error.type` tag holding the fully qualified exception type.
 
 Counters:
 
@@ -28,7 +28,7 @@ Observable up/down counters of live pool state:
 - `pool.items.allocated` — items the pool owns, leased plus idle.
 - `pool.items.available` — idle items.
 - `pool.leases.active` — items currently leased.
-- `pool.leases.queued` — lease requests waiting.
+- `pool.leases.queued` — lease requests waiting. Always `0` for an [unbounded pool](Unbounded-Pools), whose leases never wait.
 
 Observable gauge:
 

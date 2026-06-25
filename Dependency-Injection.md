@@ -83,6 +83,58 @@ IServiceCollection AddPool<TPoolItem, TClient>(
 
 Registers a named pool keyed by the client type's full name and a `TClient` with that pool injected into its constructor. `configureClient` runs against the resolved client. Inject `TClient` directly to use its dedicated pool.
 
+## Unbounded pool
+
+These extensions register an [unbounded pool](Unbounded-Pools) behind the same `IPool<TPoolItem>` surface. They parallel the bounded `Add*` methods but bind [`UnboundedPoolOptions`](Pool-Options#unboundedpooloptions) and back the registration with `UnboundedPool<TPoolItem>`.
+
+### AddUnboundedPool
+
+```csharp
+IServiceCollection AddUnboundedPool<TPoolItem>(
+    this IServiceCollection services,
+    IConfiguration configuration,
+    Action<UnboundedPoolOptions>? configureOptions = null)
+    where TPoolItem : class;
+```
+
+Registers `IPool<TPoolItem>`, its validated `UnboundedPoolOptions`, and the default metrics. Binds `UnboundedPoolOptions` from the `"UnboundedPoolOptions"` configuration section, then applies `configureOptions`. Registers the default factory and preparation strategy when `UseDefaultFactory` and `UseDefaultPreparationStrategy` are set. The counterpart to `AddPool`.
+
+### AddNamedUnboundedPool
+
+```csharp
+IServiceCollection AddNamedUnboundedPool<TPoolItem>(
+    this IServiceCollection services,
+    string name,
+    IConfiguration configuration,
+    Action<UnboundedPoolOptions>? configureOptions = null)
+    where TPoolItem : class;
+```
+
+Registers a named unbounded pool, keyed by `ServiceKey.Create<TPoolItem>(name)` and resolved through `IPoolFactory<TPoolItem>`. Binds the shared `"UnboundedPoolOptions"` section, then the per-pool `"{key}_UnboundedPoolOptions"` section, then applies `configureOptions`. The counterpart to `AddNamedPool`.
+
+### AddUnboundedPool (typed client)
+
+```csharp
+IServiceCollection AddUnboundedPool<TPoolItem, TClient>(
+    this IServiceCollection services,
+    IConfiguration configuration,
+    Action<UnboundedPoolOptions>? configureOptions = null,
+    Action<TClient>? configureClient = null)
+    where TPoolItem : class
+    where TClient : class;
+```
+
+Registers a named unbounded pool keyed by the client type's full name and a `TClient` with that pool injected into its constructor. `configureClient` runs against the resolved client. The counterpart to `AddPool<TPoolItem, TClient>`.
+
+### AddDefaultUnboundedPoolMetrics
+
+```csharp
+IServiceCollection AddDefaultUnboundedPoolMetrics<TPoolItem>(this IServiceCollection services)
+    where TPoolItem : class;
+```
+
+Registers `IPoolMetrics` named for the unbounded pool. `AddUnboundedPool` calls this for you; use it directly only when you construct an `UnboundedPool<TPoolItem>` without the registration extension. See [Metrics](Metrics).
+
 ## Service keys
 
 ```csharp
