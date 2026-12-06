@@ -2,7 +2,7 @@
 
 `AddPool` wires up `IPoolMetrics`, implemented by `DefaultPoolMetrics` over `System.Diagnostics.Metrics` — the API OpenTelemetry consumes directly. Every pool publishes under one stable meter and carries its identity as a `pool.name` tag, so a single subscription captures every pool in the process. This page lists the instruments and how to collect them.
 
-> Upgrading from 7.0? The meter, instrument names, and tags changed in 7.1. See [UPGRADING](https://github.com/marklauter/pool/blob/main/UPGRADING.md) for the before/after mapping and migration steps.
+> Upgrading from 7.0? The meter, instrument names, and tags changed in 7.1. See [UPGRADING](https://github.com/msl-armory/pool/blob/main/UPGRADING.md) for the before/after mapping and migration steps.
 
 ## The meter
 

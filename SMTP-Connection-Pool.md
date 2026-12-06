@@ -1,6 +1,6 @@
 # SMTP connection pool
 
-Pool a MailKit SMTP connection so a high-volume mailer reuses authenticated connections instead of paying the connect-and-authenticate cost per message — and stays a step ahead of the per-connection limits real servers enforce. This recipe builds the connection wrapper, the factory, and the preparation strategy, then wires them together. It is the worked version of [Item factories](Item-Factories) and [Preparation strategies](Preparation-Strategies), drawn from the [`Smtp.Pool` sample](https://github.com/marklauter/pool/tree/main/samples/Smtp.Pool).
+Pool a MailKit SMTP connection so a high-volume mailer reuses authenticated connections instead of paying the connect-and-authenticate cost per message — and stays a step ahead of the per-connection limits real servers enforce. This recipe builds the connection wrapper, the factory, and the preparation strategy, then wires them together. It is the worked version of [Item factories](Item-Factories) and [Preparation strategies](Preparation-Strategies), drawn from the [`Smtp.Pool` sample](https://github.com/msl-armory/pool/tree/main/samples/Smtp.Pool).
 
 ## The shape of the problem
 
